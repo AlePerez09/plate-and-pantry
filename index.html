@@ -141,7 +141,7 @@ ol.steps p { margin: 0; max-width: 62ch; }
 .themebtn { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
 .themebtn:hover { border-color: var(--deep); }
 .themebtn .dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, var(--deep) 50%, var(--accent) 50%); display: inline-block; }
-.themepanel { position: absolute; right: 16px; top: calc(100% + 8px); z-index: 10; width: min(340px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+.themepanel { position: absolute; right: 16px; top: calc(100% + 8px); z-index: 10; width: min(340px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.18); max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .themepanel h2 { font-family: var(--display); font-size: 1rem; margin: 0 0 4px; }
 .themepanel p { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
 .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -213,6 +213,23 @@ a.btn { text-decoration: none; display: inline-block; }
 .dtot b { color: var(--ink); }
 .planlist { max-width: 760px; margin-bottom: 30px; }
 .drafts { margin-bottom: 8px; }
+.sharebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 6px 0 4px; padding: 12px 16px; border: 1.5px dashed var(--deep); border-radius: 14px; background: color-mix(in srgb, var(--deep) 8%, var(--surface)); }
+.sharebar p { margin: 0; }
+.sharesaved { margin: 8px 0 0; }
+.sharebox { margin-top: 12px; max-width: 620px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.sharebox label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; }
+.sharebox input { width: 100%; font: inherit; font-size: 0.85rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; }
+.sharebox p { margin: 6px 0 0; }
+.datasec { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.datasec .panelsub { margin-top: 0; }
+.datasec p { margin: 4px 0 8px; }
+.databtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.databtns .btn { font-size: 0.86rem; padding: 7px 12px; }
+.bkconfirm { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#bk-out .err, #bk-out .okmsg { margin: 8px 0 0; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: min(560px, 92vw); padding: 12px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: opacity .5s; }
+.toast.gone { opacity: 0; }
+@media print { #share, .sharebox, .sharebar { display: none !important; } }
 .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 28px; align-items: start; margin-top: 10px; }
 @media (max-width: 880px) { .calc { grid-template-columns: minmax(0, 1fr); } }
 .calcform { min-width: 0; }
@@ -226,6 +243,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .pair span { color: var(--muted); font-weight: 600; }
 .sexset { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
 .sexset legend { font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; padding: 0; }
+.ast { color: var(--deep); margin-left: 1px; }
 .sexset label { display: flex; gap: 7px; align-items: center; font-weight: 600; cursor: pointer; }
 .calcout { border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: var(--surface); position: sticky; top: 84px; }
 .calcout h2 { margin: 0 0 12px; font-size: 1.2rem; }
@@ -460,7 +478,8 @@ details.filters p.muted { margin: 10px 0 0; }
 .grid.picks3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); padding: 0; }
 @media print { .picks { display: none !important; } }
 @media print { .unitseg, details.filters, .resbar { display: none !important; } }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; padding: 20px 0 32px; }
+footer { color: var(--muted); font-size: 0.9rem; padding: 0 0 32px; }
+footer .wrap { border-top: 1px solid var(--line); padding-top: 20px; }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 
 @media print {
@@ -1169,12 +1188,12 @@ function renderRecipe(r) {
       '<p class="contains">' + (t.contains.length ? '<b>Contains:</b> ' + t.contains.join(", ") : 'No major allergens found in the ingredient names.') + ' <span class="cnote">Check labels to be sure.</span></p>'; })() +
     '<div class="facts">' + facts + '</div>' +
     '<div class="macros" role="group" aria-label="Nutrition per serving">' + macros + '</div><p class="note">Per serving. ' + source + (r.macros.net !== undefined ? ' Net carbs = carbs minus fiber' + (r.nut && r.nut.per.allu ? ' and allulose' : '') + '.' : '') + '</p>' +
-    '<div class="actions"><button class="btn solid" type="button" id="addplan" aria-expanded="false" aria-controls="addplanbox">Add to meal plan</button><button class="btn" type="button" id="print">Print recipe</button>' +
+    '<div class="actions"><button class="btn solid" type="button" id="addplan" aria-expanded="false" aria-controls="addplanbox">Add to meal plan</button><button class="btn" type="button" id="share">Share</button><button class="btn" type="button" id="print">Print recipe</button>' +
     (r.mine ? '<a class="btn" href="#edit-' + r.id + '">Edit</a><button class="btn" type="button" id="del">Delete</button>' : '') + '</div>' +
     '<div class="addplan" id="addplanbox" hidden><label>Day<select id="ap-day">' + DAYS.map(function (d) { return '<option' + (d === todayName() ? ' selected' : '') + '>' + d + '</option>'; }).join("") + '</select></label>' +
     '<label>Meal<select id="ap-slot">' + SLOTS.map(function (x) { return '<option' + (x === (SLOTS.indexOf(r.cat) >= 0 ? r.cat : "Snack") ? ' selected' : '') + '>' + x + '</option>'; }).join("") + '</select></label>' +
     '<label>Servings<select id="ap-s">' + [0.5, 1, 1.5, 2, 3].map(function (v) { return '<option value="' + v + '"' + (v === 1 ? ' selected' : '') + '>' + qtyStr(v) + '</option>'; }).join("") + '</select></label>' +
-    '<button class="btn solid" type="button" id="ap-go">Add</button><p id="ap-msg" class="small" role="status" aria-live="polite"></p></div></section>' +
+    '<button class="btn solid" type="button" id="ap-go">Add</button><p id="ap-msg" class="small" role="status" aria-live="polite"></p></div><div class="sharebox" id="sharebox" hidden></div></section>' +
     '<div class="spread"><section><h2>Ingredients</h2>' +
     '<div class="ingctl"><div class="servings"><button type="button" id="minus" aria-label="Fewer servings">−</button><output aria-live="polite">' + s + (s === 1 ? ' serving' : ' servings') + '</output><button type="button" id="plus" aria-label="More servings">+</button></div>' +
     '<div class="unitseg" role="group" aria-label="Units">' + [["metric", "Metric"], ["us", "US"]].map(function (x) { return '<button type="button" data-units="' + x[0] + '" aria-pressed="' + (UNITS === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
@@ -1194,6 +1213,8 @@ function renderRecipe(r) {
   document.getElementById("minus").addEventListener("click", function () { if (state.servings > 1) { state.servings--; var c = checks(); renderRecipe(r); restore(c); } });
   document.getElementById("plus").addEventListener("click", function () { if (state.servings < 24) { state.servings++; var c = checks(); renderRecipe(r); restore(c); } });
   document.getElementById("print").addEventListener("click", function () { try { window.print(); } catch (e) {} });
+  var shb = document.getElementById("share");
+  if (shb) shb.addEventListener("click", function () { shareRecipe(r, shb); });
   var apb = document.getElementById("addplan"), apbox = document.getElementById("addplanbox");
   apb.addEventListener("click", function () { var open = apbox.hidden; apbox.hidden = !open; apb.setAttribute("aria-expanded", String(open)); if (open) document.getElementById("ap-day").focus(); });
   document.getElementById("ap-go").addEventListener("click", function () {
@@ -1664,7 +1685,7 @@ function renderTargets() {
     '<section class="hero slim"><h1>Daily targets</h1><p>Estimate how many calories and how much protein, carbs, fat and fiber to aim for each day. Your meal plan then shows each day against these numbers.</p></section>' +
     '<div class="calc"><form class="calcform" id="calcform" novalidate>' +
     '<div class="ingctl"><span class="flabel">Your details</span><div class="unitseg" role="group" aria-label="Units">' + [["metric", "Metric"], ["us", "US"]].map(function (x) { return '<button type="button" data-units="' + x[0] + '" aria-pressed="' + (UNITS === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div>' +
-    '<fieldset class="sexset"><legend>Sex <span class="muted small">(the formula uses it)</span></legend><label><input type="radio" name="sex" value="f"' + (c.sex === "f" ? " checked" : "") + '> Female</label><label><input type="radio" name="sex" value="m"' + (c.sex === "m" ? " checked" : "") + '> Male</label></fieldset>' +
+    '<fieldset class="sexset"><legend>Sex<span class="ast" aria-hidden="true">*</span><span class="vh"> (used only in the calorie formula)</span></legend><label><input type="radio" name="sex" value="f"' + (c.sex === "f" ? " checked" : "") + '> Female</label><label><input type="radio" name="sex" value="m"' + (c.sex === "m" ? " checked" : "") + '> Male</label></fieldset>' +
     '<div class="calcrow"><div class="field"><label for="c-age">Age</label><input id="c-age" type="number" inputmode="numeric" min="18" max="100" value="' + esc(String(c.age)) + '" aria-describedby="c-agehint"><span id="c-agehint" class="muted small">Years, 18+</span></div>' +
     (us ? '<div class="field"><label for="c-ft">Height</label><div class="pair"><input id="c-ft" type="number" min="4" max="7" value="' + ft + '" aria-label="Height, feet"><span>ft</span><input id="c-in" type="number" min="0" max="11.9" step="0.5" value="' + inch + '" aria-label="Height, inches"><span>in</span></div></div>' +
       '<div class="field"><label for="c-lb">Weight</label><div class="pair"><input id="c-lb" type="number" min="77" max="660" step="0.1" value="' + lb + '"><span>lb</span></div></div>'
@@ -1680,7 +1701,7 @@ function renderTargets() {
     '<p id="c-msg" class="small okmsg" role="status" aria-live="polite"></p>' +
     '<details class="howcalc" id="c-how"><summary>How these numbers are worked out</summary><ol id="c-math"></ol></details>' +
     '<p class="muted small savedline" id="c-saved"></p></aside></div>' +
-    '<p class="muted small calcnote">These are estimates for healthy adults, not medical advice. If you’re pregnant or breastfeeding, managing a health condition, or training for a sport, a registered dietitian can set targets that fit you.</p>';
+    '<p class="muted small calcnote"><span aria-hidden="true">* Sex is used only in the calorie formula (Mifflin-St Jeor), which estimates slightly different needs for male and female bodies.<br></span>These are estimates for healthy adults, not medical advice. If you’re pregnant or breastfeeding, managing a health condition, or training for a sport, a registered dietitian can set targets that fit you.</p>';
 
   function read() {
     var g = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
@@ -1750,6 +1771,168 @@ function targetBars(t) {
   return tbar("Calories", t.kcal, TARGETS.kcal, "", "cap") + tbar("Protein", t.p, TARGETS.p, "g", "min") + tbar("Carbs", t.c, TARGETS.c, "g", "cap") + tbar("Fat", t.f, TARGETS.f, "g", "cap") + tbar("Fiber", t.fib, TARGETS.fib, "g", "min");
 }
 
+/* ---- Your data: clean anything that comes from outside (backup files, share links) ---- */
+var NUTKEYS = ["kcal", "p", "f", "c", "fib", "sug", "asug"].concat(MICROS.map(function (m) { return m[0]; }));
+function num(v, lo, hi) { v = Number(v); return isFinite(v) && v >= lo && v <= hi ? v : null; }
+function str(v, max) { return typeof v === "string" ? v.slice(0, max) : ""; }
+function cleanRecipe(o, keepId) {
+  if (!o || typeof o !== "object" || !Array.isArray(o.ing)) return null;
+  var d = {
+    id: keepId && typeof o.id === "string" && /^my-[a-z0-9]{3,24}$/.test(o.id) ? o.id : "my-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: str(o.name, 120), cat: CATS.indexOf(o.cat) >= 0 ? o.cat : "Dinner",
+    servings: Math.round(num(o.servings, 1, 50) || 1), blurb: str(o.blurb, 300), tip: str(o.tip, 600),
+    steps: (Array.isArray(o.steps) ? o.steps : []).slice(0, 40).map(function (x) { return str(x, 1000); }).filter(Boolean),
+    ing: []
+  };
+  o.ing.slice(0, 80).forEach(function (x) {
+    if (!x || typeof x !== "object") return;
+    var g = num(x.g, 0, 5000); if (g === null || !str(x.name, 150)) return;
+    var n = {}; if (x.n && typeof x.n === "object") NUTKEYS.forEach(function (k) { var v = num(x.n[k], 0, 100000); if (v !== null) n[k] = v; });
+    var portions = (Array.isArray(x.portions) ? x.portions : []).slice(0, 12).map(function (p) { return p && str(p.label, 60) && num(p.g, 0.01, 5000) ? { label: str(p.label, 60), g: +p.g } : null; }).filter(Boolean);
+    var pi = Math.round(num(x.pi, -1, 11)); if (!(pi >= 0 && pi < portions.length)) pi = -1;
+    var it = { name: str(x.name, 150), g: g, src: ["usda", "branded", "label"].indexOf(x.src) >= 0 ? x.src : "usda", srcLabel: str(x.srcLabel, 80), n: n, portions: portions, pi: pi };
+    var q = num(x.qty, 0, 5000); it.qty = q !== null ? q : (pi >= 0 ? Math.round(g / portions[pi].g * 100) / 100 : g);
+    var id = num(x.fdcId, 1, 1e9); if (id !== null) it.fdcId = Math.round(id);
+    if (str(x.usda, 160)) it.usda = str(x.usda, 160);
+    d.ing.push(it);
+  });
+  if (o.draft === true) { d.draft = true; d.savedAt = num(o.savedAt, 0, 9e15) || Date.now(); }
+  return d.name || d.ing.length || d.steps.length ? d : null;
+}
+var SETTING_KEYS = ["pp-theme", "pp-a11y", "pp-units", "pp-filters", "pp-sort", "pp-picks-hidden"];
+function makeBackup() {
+  var settings = {};
+  SETTING_KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) settings[k] = v; } catch (e) {} });
+  return { app: "plate-and-pantry", version: 1, exported: new Date().toISOString(), recipes: MINE, plan: PLAN, targets: TARGETS, calc: CALC, settings: settings };
+}
+function downloadBackup() {
+  var blob = new Blob([JSON.stringify(makeBackup(), null, 1)], { type: "application/json" });
+  var a = document.createElement("a"), d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = "plate-and-pantry-backup-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+function readBackup(text) {
+  var o; try { o = JSON.parse(text); } catch (e) { return { error: "That file isn’t a Plate and Pantry backup." }; }
+  if (!o || o.app !== "plate-and-pantry" || !Array.isArray(o.recipes)) return { error: "That file isn’t a Plate and Pantry backup." };
+  var recipes = o.recipes.slice(0, 500).map(function (r) { return cleanRecipe(r, true); }).filter(Boolean);
+  var plan = null, meals = 0;
+  if (o.plan && typeof o.plan === "object") {
+    plan = blankPlan();
+    DAYS.forEach(function (d) { SLOTS.forEach(function (s) {
+      var list = o.plan[d] && Array.isArray(o.plan[d][s]) ? o.plan[d][s] : [];
+      plan[d][s] = list.slice(0, 20).filter(function (e) { return e && typeof e.id === "string" && e.id.length < 80; }).map(function (e) { return { id: e.id, s: Math.max(0.5, Math.min(12, num(e.s, 0.5, 12) || 1)) }; });
+      meals += plan[d][s].length;
+    }); });
+  }
+  var t = o.targets, targets = null;
+  if (t && num(t.kcal, 800, 8000) !== null) targets = { kcal: +t.kcal, p: num(t.p, 0, 1000) || 0, c: num(t.c, 0, 2000) || 0, f: num(t.f, 0, 1000) || 0, fib: num(t.fib, 0, 200) || 0, saved: num(t.saved, 0, 9e15) || Date.now() };
+  var calc = null;
+  if (o.calc && typeof o.calc === "object") {
+    var c = o.calc; calc = { sex: c.sex === "m" || c.sex === "f" ? c.sex : "", age: num(c.age, 18, 100) || "", cm: num(c.cm, 120, 230) || "", kg: num(c.kg, 35, 300) || "",
+      act: ACTIVITY.some(function (a) { return a[0] === +c.act; }) ? +c.act : 1.375, goal: GOALS.some(function (g) { return g[0] === +c.goal; }) ? +c.goal : 0,
+      prot: PROTEIN.some(function (p) { return p[0] === +c.prot; }) ? +c.prot : 1.2, fat: FATPCT.indexOf(+c.fat) >= 0 ? +c.fat : 30 };
+  }
+  var settings = {};
+  if (o.settings && typeof o.settings === "object") SETTING_KEYS.forEach(function (k) { if (typeof o.settings[k] === "string" && o.settings[k].length < 4000) settings[k] = o.settings[k]; });
+  var drafts = recipes.filter(function (r) { return r.draft; }).length;
+  var parts = [];
+  parts.push((recipes.length - drafts) + ((recipes.length - drafts) === 1 ? " recipe" : " recipes"));
+  if (drafts) parts.push(drafts + (drafts === 1 ? " draft" : " drafts"));
+  if (meals) parts.push("a meal plan with " + meals + (meals === 1 ? " meal" : " meals"));
+  if (targets) parts.push("daily targets");
+  if (Object.keys(settings).length) parts.push("your settings");
+  var when = num(Date.parse(o.exported), 0, 9e15);
+  return { recipes: recipes, plan: meals ? plan : null, targets: targets, calc: calc, settings: settings,
+    summary: "This backup" + (when ? " from " + new Date(when).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : "") + " has " + (parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0]) + "." };
+}
+function applyBackup(b) {
+  b.recipes.forEach(function (r) {
+    var i = -1; for (var j = 0; j < MINE.length; j++) if (MINE[j].id === r.id) i = j;
+    if (i >= 0) MINE[i] = r; else MINE.push(r);
+  });
+  saveMine();
+  try {
+    if (b.plan) localStorage.setItem("pp-plan", JSON.stringify(b.plan));
+    if (b.targets) localStorage.setItem("pp-targets", JSON.stringify(b.targets));
+    if (b.calc) localStorage.setItem("pp-calc", JSON.stringify(b.calc));
+    Object.keys(b.settings).forEach(function (k) { localStorage.setItem(k, b.settings[k]); });
+    sessionStorage.setItem("pp-restored", b.summary.replace(/^This backup/, "Restored a backup").replace(/ has /, " with "));
+  } catch (e) {}
+  location.reload();
+}
+
+/* Share links: the whole recipe, compressed, in the link itself. Nothing is uploaded. */
+function b64url(bytes) { var s = "", i; for (i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64url(t) { var s = atob(t.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (ab) { return new Uint8Array(ab); }); }
+function encodeShare(d) {
+  var c = cleanRecipe(d, false); delete c.id; delete c.draft; delete c.savedAt;
+  c.ing.forEach(function (x) { Object.keys(x.n).forEach(function (k) { x.n[k] = +x.n[k].toPrecision(4); }); });
+  var bytes = new TextEncoder().encode(JSON.stringify(c));
+  if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
+  return Promise.resolve("j" + b64url(bytes));
+}
+function decodeShare(code) {
+  return Promise.resolve().then(function () {
+    if (!code || code.length > 60000) throw new Error("bad");
+    var bytes = unb64url(code.slice(1));
+    if (code[0] === "z") { if (typeof DecompressionStream !== "function") throw new Error("old"); return streamBytes(bytes, new DecompressionStream("deflate-raw")); }
+    if (code[0] === "j") return bytes;
+    throw new Error("bad");
+  }).then(function (b) {
+    if (b.length > 400000) throw new Error("bad");
+    var d = cleanRecipe(JSON.parse(new TextDecoder().decode(b)), false);
+    if (!d || !d.ing.length) throw new Error("bad");
+    return d;
+  });
+}
+function renderShared(code) {
+  app.innerHTML = '<a class="back" href="#home">← All recipes</a><p class="muted" role="status">Opening the shared recipe…</p>';
+  decodeShare(code).then(function (d) {
+    if (currentView !== "share=" + code) return;
+    var keep = JSON.parse(JSON.stringify(d));
+    d.id = "shared";
+    var r = toDisplay(d); r.mine = false; r.computed = true; r.shared = true;
+    renderRecipe(r);
+    ["addplan", "addplanbox", "share"].forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+    var bar = document.createElement("div");
+    bar.className = "sharebar"; bar.setAttribute("role", "note");
+    bar.innerHTML = '<p><b>Someone shared this recipe with you.</b> It isn’t saved on this device yet.</p><button class="btn solid" type="button" id="sh-save">Save to my recipes</button>';
+    var back = app.querySelector(".back"); back.parentNode.insertBefore(bar, back.nextSibling);
+    document.getElementById("sh-save").addEventListener("click", function () {
+      keep.id = "my-" + Date.now().toString(36); MINE.unshift(keep);
+      if (!saveMine()) { bar.querySelector("p").textContent = "This browser wouldn’t save the recipe. Check that site storage is allowed."; return; }
+      try { history.replaceState({ y: 0, from: "home" }, "", "#" + keep.id); } catch (e) {}
+      render(keep.id);
+      var st = document.createElement("p"); st.className = "okmsg sharesaved"; st.setAttribute("role", "status"); st.textContent = "Saved to your recipes. You can edit it like any recipe you built.";
+      var bk = app.querySelector(".back"); bk.parentNode.insertBefore(st, bk.nextSibling);
+    });
+  }, function (err) {
+    if (currentView !== "share=" + code) return;
+    app.innerHTML = '<a class="back" href="#home">← All recipes</a><section class="hero slim"><h1>This link didn’t open</h1><p>' +
+      (err && err.message === "old" ? 'This browser is too old to open shared recipes. Try the latest Chrome, Safari, Edge or Firefox.' : 'The share link is broken or got cut off. Ask for the link again, or have them copy it with the Share button.') + '</p></section>';
+  });
+}
+function shareRecipe(r, btn) {
+  var done = function (msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = "Share"; }, 2500); };
+  var base = location.href.split("#")[0];
+  var p = r.mine ? encodeShare(mineById(r.id)).then(function (code) { return base + "#share=" + code; }) : Promise.resolve(base + "#" + r.id);
+  p.then(function (url) {
+    var box = document.getElementById("sharebox");
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: r.name, url: url }).catch(function () {}); return; }
+    var show = function (copied) {
+      box.hidden = false;
+      box.innerHTML = '<label for="shareurl">' + (copied ? 'Link copied. Anyone with it can open this recipe' + (r.mine ? ' and save their own copy' : '') + '.' : 'Copy this link to share the recipe:') + '</label><input id="shareurl" type="text" readonly value="' + esc(url) + '">' +
+        (url.length > 6000 ? '<p class="muted small">This recipe makes a long link. Some messaging apps may cut it off; email works best.</p>' : '');
+      var inp = document.getElementById("shareurl"); inp.addEventListener("focus", function () { inp.select(); });
+      if (!copied) { inp.focus(); inp.select(); }
+    };
+    try { navigator.clipboard.writeText(url).then(function () { done("Link copied"); show(true); }, function () { show(false); }); } catch (e) { show(false); }
+  }, function () { done("Couldn’t make a link"); });
+}
+
 var currentView = null;
 function viewId() { return location.hash.replace("#", "") || "home"; }
 function route() {
@@ -1765,7 +1948,8 @@ function render(id, y) {
     pi.setAttribute("aria-label", onPlan ? "Close meal plan" : "Meal plan");
     pi.setAttribute("title", onPlan ? "Close meal plan" : "Meal plan");
   }
-  if (id === "builder") renderBuilder();
+  if (id.indexOf("share=") === 0) renderShared(id.slice(6));
+  else if (id === "builder") renderBuilder();
   else if (id === "planner") renderPlanner();
   else if (id === "targets") renderTargets();
   else if (id.indexOf("edit-") === 0) renderBuilder(id.slice(5));
@@ -1773,6 +1957,12 @@ function render(id, y) {
   window.scrollTo(0, y || 0);
 }
 loadMine();
+(function () {
+  var msg = null; try { msg = sessionStorage.getItem("pp-restored"); sessionStorage.removeItem("pp-restored"); } catch (e) {}
+  if (!msg) return;
+  var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function () { t.classList.add("gone"); }, 6000); setTimeout(function () { t.remove(); }, 6600);
+})();
 /* Browser Back/Forward: show the page for that history entry and put the scroll position back */
 window.addEventListener("popstate", function (e) {
   render(viewId(), e.state && e.state.y);
@@ -1907,7 +2097,10 @@ function buildA11yPanel() {
       TOGS.map(function (t) {
         return '<button type="button" class="tog" role="switch" data-key="' + t[0] + '" aria-checked="' + !!a11y[t[0]] + '"><span>' + t[1] + '<small>' + t[2] + '</small></span><i aria-hidden="true"></i></button>';
       }).join("") +
-      '<button type="button" class="resetbtn" id="a11yreset">Reset to default</button>';
+      '<button type="button" class="resetbtn" id="a11yreset">Reset to default</button>' +
+      '<div class="datasec"><p class="panelsub">Your data</p><p class="small muted">Your recipes, drafts, meal plan and targets live only in this browser. Back them up to keep them safe or move them to another device.</p>' +
+      '<div class="databtns"><button type="button" class="btn" id="bk-down">Download backup</button><button type="button" class="btn" id="bk-pick">Restore from backup</button></div>' +
+      '<input type="file" id="bk-file" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true"><div id="bk-out" role="status" aria-live="polite"></div></div>';
     Array.prototype.forEach.call(panel.querySelectorAll("[data-size]"), function (b) {
       b.addEventListener("click", function () { a11y.size = +b.getAttribute("data-size"); applyA11y(); saveA11y(); draw(); panel.querySelector('[data-size="' + a11y.size + '"]').focus(); });
     });
@@ -1915,6 +2108,25 @@ function buildA11yPanel() {
       b.addEventListener("click", function () { var k = b.getAttribute("data-key"); a11y[k] = !a11y[k]; applyA11y(); saveA11y(); b.setAttribute("aria-checked", String(!!a11y[k])); });
     });
     panel.querySelector("#a11yreset").addEventListener("click", function () { a11y = JSON.parse(JSON.stringify(A11Y_DEFAULT)); applyA11y(); saveA11y(); draw(); });
+    var out = panel.querySelector("#bk-out"), file = panel.querySelector("#bk-file");
+    panel.querySelector("#bk-down").addEventListener("click", function () { downloadBackup(); out.innerHTML = '<p class="small okmsg">Backup downloaded. Keep the file somewhere safe.</p>'; });
+    panel.querySelector("#bk-pick").addEventListener("click", function () { file.value = ""; file.click(); });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      if (f.size > 5e6) { out.innerHTML = '<p class="small err">That file is too big to be a backup.</p>'; return; }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var b = readBackup(String(rd.result));
+        if (b.error) { out.innerHTML = '<p class="small err">' + esc(b.error) + '</p>'; return; }
+        out.innerHTML = '<div class="bkconfirm"><p class="small"><b>' + esc(b.summary) + '</b></p><p class="small muted">Its recipes are added to the ones on this device (a recipe that\u2019s already here gets updated). Its meal plan, targets and settings replace the current ones.</p>' +
+          '<div class="databtns"><button type="button" class="btn solid" id="bk-go">Restore</button><button type="button" class="btn" id="bk-no">Cancel</button></div></div>';
+        panel.querySelector("#bk-go").focus();
+        panel.querySelector("#bk-go").addEventListener("click", function () { applyBackup(b); });
+        panel.querySelector("#bk-no").addEventListener("click", function () { out.innerHTML = ""; panel.querySelector("#bk-pick").focus(); });
+      };
+      rd.onerror = function () { out.innerHTML = '<p class="small err">That file couldn\u2019t be read.</p>'; };
+      rd.readAsText(f);
+    });
   }
   draw();
   var tPanel = document.getElementById("themepanel"), tBtn = document.getElementById("themebtn");
