@@ -212,6 +212,15 @@ a.btn { text-decoration: none; display: inline-block; }
 .dtot { margin: auto 0 0; padding-top: 8px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); line-height: 1.45; }
 .dtot b { color: var(--ink); }
 .planlist { max-width: 760px; margin-bottom: 30px; }
+.drafts { margin-bottom: 8px; }
+.draftlist { list-style: none; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.draftlist a { display: flex; flex-direction: column; gap: 3px; height: 100%; border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px 14px; text-decoration: none; color: inherit; background: var(--surface); }
+.draftlist a:hover, .draftlist a:focus-visible { border-color: var(--deep); }
+.draftlist b { font-size: 1.02rem; }
+.dtag { align-self: flex-start; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--deep); border: 1px solid var(--deep); border-radius: 999px; padding: 1px 8px; }
+.dgo { margin-top: 4px; font-weight: 700; font-size: 0.88rem; color: var(--deep); }
+.okmsg { color: var(--deep); font-weight: 600; min-height: 1.2em; margin: 8px 0 0; }
+.okmsg:empty { display: none; }
 .planlist .from { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
 dialog#picker { border: 1px solid var(--line); border-radius: 18px; padding: 16px; width: min(560px, 94vw); max-height: 86vh; background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 dialog#picker::backdrop { background: rgba(0, 0, 0, 0.45); }
@@ -274,7 +283,7 @@ details.label summary { cursor: pointer; font-weight: 600; color: var(--deep); }
 .labelgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 12px 0 6px; }
 .labelgrid .span2 { grid-column: 1 / -1; }
 ul.blist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-ul.blist li { display: grid; grid-template-columns: 1fr 4.6em minmax(6.5em, 11em) 4.8em 32px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+ul.blist li { display: grid; grid-template-columns: 1fr 4.6em minmax(8em, 15em) 4.8em 32px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .bname { display: flex; flex-direction: column; min-width: 0; }
 .bname span:first-child { font-weight: 600; overflow-wrap: anywhere; }
 .src { color: var(--muted); font-size: 0.8rem; }
@@ -766,7 +775,10 @@ function toDisplay(d) {
 
 function draftList() { return DRAFTS.map(function (d) { var r = toDisplay(d); r.mine = false; r.computed = true; r.draft = !!d.draft; return r; }); }
 function featured() { return draftList().concat(RECIPES); }
-function allRecipes() { return MINE.map(toDisplay).concat(featured()); }
+/* Saved drafts stay out of the recipe list, picks and meal plan until they're finished. */
+function finished() { return MINE.filter(function (d) { return !d.draft; }); }
+function myDrafts() { return MINE.filter(function (d) { return d.draft; }).sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); }); }
+function allRecipes() { return finished().map(toDisplay).concat(featured()); }
 function find(id) { var a = allRecipes(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 
 /* ---- Diet and allergen tags (matched from ingredient names; a helper, not a guarantee) ---- */
@@ -889,7 +901,7 @@ function foodWords(r) {
   return out;
 }
 function pickProfile() {
-  var mine = MINE.map(toDisplay);
+  var mine = finished().map(toDisplay);
   if (!mine.length) return null;
   var ppc = 0, n = 0;
   mine.forEach(function (r) { if (r.macros.kcal) { ppc += (r.macros.p || 0) / r.macros.kcal; n++; } });
@@ -963,7 +975,7 @@ function renderPicks() {
   var swapped = Object.keys(picksState.swaps).some(function (k) { return picksState.swaps[k]; });
   box.innerHTML =
     '<div class="pickhead"><div><h2 class="sect" id="picks-h" tabindex="-1">This week’s picks</h2>' +
-    '<p class="muted small">Week of ' + esc(label) + '. New picks every Monday.' + (dietActive() || MINE.length ? ' ' + [dietActive() ? 'Following your diet and allergen filters' : '', MINE.length ? (dietActive() ? 'inspired' : 'Inspired') + ' by your saved recipes' : ''].filter(Boolean).join(' and ') + '.' : '') + '</p></div>' +
+    '<p class="muted small">Week of ' + esc(label) + '. New picks every Monday.' + (dietActive() || finished().length ? ' ' + [dietActive() ? 'Following your diet and allergen filters' : '', finished().length ? (dietActive() ? 'inspired' : 'Inspired') + ' by your saved recipes' : ''].filter(Boolean).join(' and ') + '.' : '') + '</p></div>' +
     '<div class="pickctl"><a class="resetbtn" href="#planner">Plan my week</a>' + (swapped ? '<button type="button" class="resetbtn" id="picks-reset">Undo swaps</button>' : '') + '<button type="button" class="resetbtn" id="picks-hide">Hide</button></div></div>' +
     '<div class="grid picks3">' + list.map(function (x) {
       if (!x.r) return '<div class="pick nopick"><p class="muted">No ' + x.meal.toLowerCase() + ' matches your diet and allergen filters.</p></div>';
@@ -1060,10 +1072,15 @@ function renderResults() {
     var hay = (r.name + " " + r.blurb + " " + r.cat + " " + r.ing.filter(function (i) { return !isH(i); }).map(function (i) { return i[2]; }).join(" ")).toLowerCase();
     return (state.cat === "All" || r.cat === state.cat) && hay.indexOf(ql) >= 0 && passesFilters(r);
   }
-  var mineAll = MINE.map(toDisplay), featAll = featured();
+  var mineAll = finished().map(toDisplay), featAll = featured(), drafts = myDrafts();
   var mine = sortList(mineAll.filter(match)), feat = sortList(featAll.filter(match));
   var total = mineAll.length + featAll.length, shown = mine.length + feat.length;
   box.innerHTML =
+    (drafts.length ? '<section class="drafts" aria-labelledby="dr-h"><h2 class="sect" id="dr-h">My drafts</h2><ul class="draftlist">' + drafts.map(function (d) {
+      var n = d.ing.length, when = d.savedAt ? new Date(d.savedAt) : null, today = when && when.toDateString() === new Date().toDateString();
+      return '<li><a href="#edit-' + esc(d.id) + '"><span class="dtag">Draft</span><b>' + esc(d.name || "Untitled draft") + '</b><span class="muted small">' + n + (n === 1 ? ' ingredient' : ' ingredients') +
+        (when ? ' \u00B7 saved ' + (today ? 'today at ' + when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : when.toLocaleDateString([], { month: "short", day: "numeric" })) : '') + '</span><span class="dgo">Continue \u2192</span></a></li>';
+    }).join("") + '</ul></section>' : '') +
     (mine.length ? '<h2 class="sect">My recipes</h2><div class="grid">' + mine.map(cardHtml).join("") + '</div>' : '') +
     (feat.length ? '<h2 class="sect">Featured recipes</h2><div class="grid">' + feat.map(cardHtml).join("") + '</div>' : '') +
     (!shown ? '<p class="empty">No recipes match. Try a different word, loosen a slider, or clear the filters.</p>' : '');
@@ -1171,10 +1188,11 @@ function newDraft() { return { id: null, name: "", cat: "Dinner", servings: 1, b
 function renderBuilder(editId) {
   var existing = editId ? mineById(editId) : null;
   if (editId && !existing) { go("builder"); return; }
+  var isDraft = !!(existing && existing.draft);
   draft = existing ? JSON.parse(JSON.stringify(existing)) : (draft && !draft.id ? draft : newDraft());
   app.innerHTML =
     '<a class="back" href="#home">← All recipes</a>' +
-    '<section class="hero slim"><h1>' + (existing ? 'Edit recipe' : 'Build a recipe') + '</h1><p>Search the USDA food database, pick an amount like 2 large eggs or 1 cup, and the nutrition adds up as you go.</p></section>' +
+    '<section class="hero slim"><h1>' + (isDraft ? 'Finish your draft' : existing ? 'Edit recipe' : 'Build a recipe') + '</h1><p>Search the USDA food database, pick an amount like 2 large eggs or 1 cup, and the nutrition adds up as you go.</p></section>' +
     '<div class="builder"><div class="bmain">' +
     '<div class="fieldrow"><div class="field grow"><label for="b-name">Recipe name</label><input id="b-name" type="text" value="' + esc(draft.name) + '" placeholder="Chicken and rice bowl"></div>' +
     '<div class="field"><label for="b-cat">Meal</label><select id="b-cat">' + CATS.map(function (c) { return '<option' + (c === draft.cat ? ' selected' : '') + '>' + c + '</option>'; }).join("") + '</select></div>' +
@@ -1196,9 +1214,11 @@ function renderBuilder(editId) {
     '<div id="b-list"></div>' +
     '<h2>Method</h2><div class="field"><label for="b-steps">Steps, one per line</label><textarea id="b-steps" rows="6" placeholder="Preheat the oven to 400°F.">' + esc(draft.steps.join("\n")) + '</textarea></div>' +
     '<p id="b-err" class="err" aria-live="polite"></p>' +
-    '<div class="actions"><button class="btn solid" type="button" id="b-save">' + (existing ? 'Save changes' : 'Save recipe') + '</button>' +
-    '<button class="btn" type="button" id="b-clear">' + (existing ? 'Cancel' : 'Start over') + '</button></div>' +
-    '<p class="muted small">Recipes are saved in this browser only.</p>' +
+    '<div class="actions"><button class="btn solid" type="button" id="b-save">' + (existing && !isDraft ? 'Save changes' : 'Save recipe') + '</button>' +
+    (!existing || isDraft ? '<button class="btn" type="button" id="b-draft">' + (isDraft ? 'Update draft' : 'Save as draft') + '</button>' : '') +
+    '<button class="btn" type="button" id="b-clear">' + (isDraft ? 'Discard draft' : existing ? 'Cancel' : 'Start over') + '</button></div>' +
+    '<p id="b-draftmsg" class="small okmsg" role="status" aria-live="polite"></p>' +
+    '<p class="muted small">' + (isDraft ? 'Drafts don\u2019t show in your recipes, weekly picks or meal plan until you save the recipe. ' : 'Not done yet? Save it as a draft and finish it later. ') + 'Everything is saved in this browser only.</p>' +
     '</div><aside class="bside" aria-label="Nutrition per serving"><div id="b-tot"></div></aside></div>';
 
   function sync() {
@@ -1341,12 +1361,39 @@ function renderBuilder(editId) {
     if (!draft.ing.length) { err.textContent = "Add at least one ingredient."; return; }
     err.textContent = "";
     draft.ing.forEach(function (x) { delete x.loading; delete x.touched; });
+    delete draft.draft; delete draft.savedAt;
     if (!draft.id) { draft.id = "my-" + Date.now().toString(36); MINE.unshift(draft); }
     else { for (var i = 0; i < MINE.length; i++) if (MINE[i].id === draft.id) MINE[i] = draft; }
     if (!saveMine()) { err.textContent = "This browser wouldn't save the recipe. Check that site storage is allowed."; return; }
     var id = draft.id; draft = null; go(id);
   });
+  var bd = document.getElementById("b-draft");
+  if (bd) bd.addEventListener("click", function () {
+    sync();
+    var err = document.getElementById("b-err");
+    if (!draft.name.trim() && !draft.ing.length && !draft.steps.length) { err.textContent = "Add a name, an ingredient or a step first."; document.getElementById("b-name").focus(); return; }
+    err.textContent = "";
+    var copy = JSON.parse(JSON.stringify(draft));
+    copy.ing.forEach(function (x) { delete x.loading; delete x.touched; });
+    copy.draft = true; copy.savedAt = Date.now();
+    if (!copy.id) { copy.id = "my-" + Date.now().toString(36); MINE.unshift(copy); }
+    else { for (var i = 0; i < MINE.length; i++) if (MINE[i].id === copy.id) MINE[i] = copy; }
+    if (!saveMine()) { err.textContent = "This browser wouldn't save the draft. Check that site storage is allowed."; return; }
+    draft = null;
+    try { history.replaceState({ y: 0, from: "home" }, "", "#edit-" + copy.id); } catch (e) {}
+    currentView = "edit-" + copy.id;
+    renderBuilder(copy.id);
+    document.getElementById("b-draftmsg").textContent = "Draft saved at " + new Date(copy.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". You\u2019ll find it under My drafts on the home page.";
+    var nb = document.getElementById("b-draft"); if (nb) nb.focus();
+  });
+  var armedDiscard = null;
   document.getElementById("b-clear").addEventListener("click", function () {
+    var btn = this;
+    if (isDraft) {
+      if (!armedDiscard) { btn.textContent = "Click again to discard"; armedDiscard = setTimeout(function () { armedDiscard = null; btn.textContent = "Discard draft"; }, 4000); return; }
+      clearTimeout(armedDiscard);
+      MINE = MINE.filter(function (x) { return x.id !== existing.id; }); saveMine(); draft = null; go("home"); return;
+    }
     if (existing) { var id = existing.id; draft = null; go(id); return; }
     draft = newDraft(); renderBuilder();
   });
@@ -1561,7 +1608,7 @@ function render(id, y) {
   if (id === "builder") renderBuilder();
   else if (id === "planner") renderPlanner();
   else if (id.indexOf("edit-") === 0) renderBuilder(id.slice(5));
-  else { var r = id && id !== "home" ? find(id) : null; if (r) renderRecipe(r); else renderHome(); }
+  else { var r = id && id !== "home" ? find(id) : null; var dm = !r && id ? mineById(id) : null; if (r) renderRecipe(r); else if (dm && dm.draft) renderBuilder(dm.id); else renderHome(); }
   window.scrollTo(0, y || 0);
 }
 loadMine();
