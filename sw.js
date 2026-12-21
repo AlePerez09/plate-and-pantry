@@ -1,8 +1,9 @@
 /* Plate and Pantry service worker: lets the site open offline and install as an app.
    Pages load from the network first, so a new deploy shows up right away; the cached copy is only used offline.
-   Icons and the manifest are served from the cache. USDA food search (/api/) always goes to the network. */
+   Icons, fonts and the manifest are served from the cache. USDA food search (/api/) always goes to the network. */
 var CACHE = "pp-v1";
-var SHELL = ["/", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+var SHELL = ["/", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png",
+  "/fonts/bricolage-grotesque.woff2", "/fonts/source-sans-3.woff2", "/fonts/atkinson-hyperlegible-400.woff2", "/fonts/atkinson-hyperlegible-700.woff2"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

@@ -1,7 +1,7 @@
 {
   "name": "Plate and Pantry",
   "short_name": "Plate&Pantry",
-  "description": "High-protein, high-fiber recipes with real USDA nutrition, a recipe builder and a weekly meal plan.",
+  "description": "Recipes with real USDA nutrition per serving, a recipe builder and a weekly meal plan.",
   "id": "/",
   "start_url": "/#home",
   "scope": "/",
